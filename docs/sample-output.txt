@@ -1,0 +1,101 @@
+
+> secure-connect@1.0.0 test
+> node scripts/test.js
+
+◇ injected env (1) from .env
+Secure Connect self-test (server on :4100)
+
+=== 1. Signup and Login (bcrypt + JWT)  [Fig 1] ===
+  POST /api/auth/signup: HTTP 201 {"success":true,"message":"Account created successfully","user":{"id":"4abefdef-4e84-4f96-9500-5590c604bb44","username":"alice","email":"alice@example.com","role":"user",
+  PASS  signup creates user (201)
+  PASS  password hash is never returned
+  PASS  password stored as bcrypt hash
+  PASS  duplicate signup rejected (409)
+  PASS  invalid input rejected (400)  ->  3 validation errors
+  PASS  role in body is ignored (privilege escalation blocked)
+  PASS  wrong admin code rejected (403)
+  PASS  correct admin code creates admin
+  POST /api/auth/login (bad password): HTTP 401 {"success":false,"error":"Invalid email or password"}
+  PASS  wrong password rejected (401)
+  POST /api/auth/login: HTTP 200 {"success":true,"message":"Login successful","token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImFsaWNlIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTU1Mzk0NDgsImV4cCI6MTc
+  PASS  login returns JWT
+
+=== 2. Protected routes and Notes API  [Fig 2] ===
+  GET /api/notes (no token): HTTP 401 {"success":false,"error":"Authentication required. Send \"Authorization: Bearer <token>\"."}
+  PASS  blocked without token (401)
+  PASS  blocked with invalid token (401)  ->  Invalid token
+  PASS  token signed with wrong secret rejected (401)
+  GET /api/protected/profile: HTTP 200 {"success":true,"message":"Welcome, alice! This is a protected route.","user":{"id":"4abefdef-4e84-4f96-9500-5590c604bb44","username":"alice","role":"user"}}
+  PASS  protected route works with JWT
+  POST /api/notes: HTTP 201 {"success":true,"message":"Note created","note":{"id":"ed601ff7-393a-455b-a5d8-e9b6cafd995e","ownerId":"4abefdef-4e84-4f96-9500-5590c604bb44","ownerName":"alice","title":
+  PASS  create note (201)
+  PASS  create note validates title (400)
+  GET /api/notes (with token): HTTP 200 {"success":true,"page":1,"limit":10,"total":1,"totalPages":1,"notes":[{"id":"ed601ff7-393a-455b-a5d8-e9b6cafd995e","ownerId":"4abefdef-4e84-4f96-9500-5590c604bb44","owner
+  PASS  list own notes
+  PASS  search notes (?q=)
+  PASS  read one note
+  PASS  update note
+  PASS  other user cannot read alice's note (403)
+  PASS  other user cannot delete alice's note (403)
+  PASS  admin can read any note
+  PASS  ?all=true ignored for non-admin
+  PASS  delete own note
+  PASS  deleted note returns 404
+
+=== 3. Role-Based Access Control ===
+  GET /api/admin/users (as user): HTTP 403 {"success":false,"error":"Access denied. Requires role: admin"}
+  PASS  user blocked from admin route (403)
+  PASS  admin can list users  ->  4 users
+  PASS  invalid role rejected (400)
+
+=== 4. Real-time chat (Socket.IO + JWT)  [Fig 3] ===
+  PASS  socket without token rejected  ->  Authentication required
+  PASS  socket with invalid token rejected  ->  Invalid token
+  PASS  alice, bob and admin connected with JWT
+  chat:message received by bob -> {"room":"general","username":"alice","text":"Hello everyone!"}
+  PASS  message broadcast to room
+  PASS  typing indicator delivered
+  PASS  join custom room
+  PASS  invalid room name rejected
+  PASS  room messages stay inside the room
+  PASS  cannot post to a room you have not joined  ->  Join the room first
+  PASS  empty message rejected
+  PASS  private message delivered
+  PASS  private message to offline user fails  ->  nobody is not online
+  PASS  non-admin cannot announce  ->  Forbidden: admin role required
+  PASS  admin announcement reaches everyone
+  PASS  online users list updates on disconnect  ->  alice, bob
+  PASS  chat history persisted and replayed  ->  1 message(s)
+
+=== 5. Event-driven features (EventEmitter) ===
+  event counters: {"signups":4,"logins":3,"failedLogins":1,"logouts":0,"notesCreated":2,"notesUpdated":1,"notesDeleted":1,"socketConnections":4,"chatMessages":2,"privateMessages":1}
+  PASS  signup events counted
+  PASS  failed login event counted
+  PASS  note events counted
+  PASS  chat events counted
+  PASS  activity log file written
+
+=== 6. Token management (logout + revocation) ===
+  POST /api/auth/logout: HTTP 200 {"success":true,"message":"Logged out. This token can no longer be used."}
+  PASS  logout succeeds
+  PASS  revoked token rejected (401)  ->  Token has been revoked
+  PASS  revoked token rejected by socket too  ->  Token has been revoked
+  PASS  admin can delete a user
+  PASS  deleted user's token stops working (401)  ->  User no longer exists
+  PASS  unknown route returns JSON 404
+
+=== Server console (excerpt of event feed) ===
+  [event] 2026-11-24T16:57:28.716Z [user:signup] alice registered as user
+  [event] 2026-11-24T16:57:28.725Z [user:signup] mallory registered as user
+  [event] 2026-11-24T16:57:28.730Z [user:signup] bob registered as user
+  [event] 2026-11-24T16:57:28.735Z [user:signup] root registered as admin
+  [event] 2026-11-24T16:57:28.739Z [user:login_failed] failed attempt for alice@example.com
+  [event] 2026-11-24T16:57:28.744Z [user:login] alice logged in
+  [event] 2026-11-24T16:57:28.749Z [user:login] bob logged in
+  [event] 2026-11-24T16:57:28.752Z [user:login] root logged in
+  [event] 2026-11-24T16:57:28.776Z [note:created] alice created note "Lab 4 plan"
+  [event] 2026-11-24T16:57:28.785Z [note:updated] alice updated note "Lab 4 plan (done)"
+  [event] 2026-11-24T16:57:28.791Z [note:created] bob created note "Temp"
+  [event] 2026-11-24T16:57:28.793Z [note:deleted] bob deleted note "Temp"
+
+Result: 56 passed, 0 failed
