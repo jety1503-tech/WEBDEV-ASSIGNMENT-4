@@ -11,6 +11,19 @@ and a database. No authentication boilerplate, starter kits, or extra frameworks
 
 ---
 
+
+<img width="1066" height="962" alt="Screenshot 2026-11-29 210403" src="https://github.com/user-attachments/assets/f30e8521-3d12-42e2-9dad-63ebec4ab7d9" />
+
+<img width="1071" height="968" alt="Screenshot 2026-11-29 210322" src="https://github.com/user-attachments/assets/7c552f95-9095-4409-9980-50547348d4a1" />
+
+<img width="1073" height="956" alt="Screenshot 2026-11-29 210128" src="https://github.com/user-attachments/assets/9c5aa5be-bc45-4e71-a569-c75c5c88d8f0" />
+
+<img width="1058" height="957" alt="Screenshot 2026-11-29 210103" src="https://github.com/user-attachments/assets/4cd16dec-98cf-4f5a-ad7c-ddbef5243bad" />
+
+<img width="1067" height="906" alt="Screenshot 2026-11-29 210010" src="https://github.com/user-attachments/assets/f9fed2c1-b64c-4998-bf71-f2e04f2ef73a" />
+
+<img width="1073" height="932" alt="Screenshot 2026-11-29 172117" src="https://github.com/user-attachments/assets/afa8d8c6-7fea-43d5-96f1-f8eba5af2280" />
+
 ## Quick start
 
 ```bash
